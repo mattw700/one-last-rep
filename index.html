@@ -42,7 +42,9 @@
   --tgt:#FF6B33;--tgt2:#7A3418;--tgt-soft:#341609;--lg-acc:#F0352C;--lg-iron:#59616E;--lg-iron2:#2B313A;--lg-glow:1;--carb:#F2A93B;--pro:#6F8CFF;--fat:#E46BB8;
   --m-off:#2B333E;--m-skin:#222932;--ok:#2FBF7D;--ok-soft:#10301F;--win:#0E8F45;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
-html{background:var(--bg)}
+/* the strip Safari paints under the tab bar takes the html color, so match the bar; body keeps the page color */
+html{background:var(--surface)}
+body{min-height:100vh;min-height:100dvh}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--f-ui);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
