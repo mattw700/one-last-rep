@@ -1419,6 +1419,18 @@ async function aiTest(){aiMsg='Testing…';keep();
   try{const sm=workerSM();if(!sm)throw {code:'nourl'};const r=await sm.json('Reply with exactly this JSON: {"ok":true}');aiMsg=r&&r.ok?'Connected. Label scanning and the coach are on.':'Connected, but the reply looked off. Try again.'}
   catch(e){aiMsg=e.code==='passcode'?'Wrong passcode.':e.code==='nourl'?'Enter the Worker address first.':e.code==='network'?'Couldn’t reach that address. Check it starts with https:// and is the Worker’s URL.':'The Worker answered with an error. Check the API key secret in Cloudflare.'}
   scanOK=!!(scanOK||aiCfg().url);keep()}
+
+/* ---------- auto-update: when a newer index.html is on the site, load it ---------- */
+const APPV='2026-12-03.5';
+let updChecked=0;
+async function checkUpdate(){
+  if(location.protocol!=='https:'||window.claude||Date.now()-updChecked<60000)return;updChecked=Date.now();
+  if(view==='session')return; /* never interrupt a workout */
+  try{const t=await (await fetch('index.html?check='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='(\d[^']*)'/);
+    if(m&&m[1]!==APPV){let tried='';try{tried=sessionStorage.getItem('olr-upd')||''}catch(e){}if(tried===m[1])return;try{sessionStorage.setItem('olr-upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+setTimeout(checkUpdate,1500);
 /* ---------- nutrition label scanner: photo -> Claude reads ONLY carbs, protein, fat per serving ---------- */
 let scanOK=null,scanBusy=false,scanMsg='',scanPer=null,scanSv=1,scanUnit='',scanName='';
 (async()=>{try{const sm=window.claude?await claude.use('sample'):null;const L=sm?await sm.limits().catch(()=>null):null;scanOK=!!(L&&L.images)||!!aiCfg().url;if(view==='tabs'&&tab==='food')keep()}catch(e){scanOK=!!aiCfg().url}})();
