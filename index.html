@@ -1297,7 +1297,7 @@ function settingsTab(){
     ROW('Show the verse','When you open the app',SEG('verse',[['off','Off'],['hour','Hourly'],['day','Daily'],['always','Always']]),1))+
   SEC('Appearance',
     ROW('Theme','Auto follows your phone',SEG('theme',[['auto','Auto'],['light','Light'],['dark','Dark']]),1))+
-  (window.claude?'':'<div class="sec"><h3>AI features</h3><span>Label scanner and coach</span></div><section class="card sg"><p class="small" style="margin-top:12px">Paste your Cloudflare Worker address and passcode. They stay on this phone only.</p>'+
+  (window.claude||!AI_ON?'':'<div class="sec"><h3>AI features</h3><span>Label scanner and coach</span></div><section class="card sg"><p class="small" style="margin-top:12px">Paste your Cloudflare Worker address and passcode. They stay on this phone only.</p>'+
     '<label class="aif">Worker address<input id="aiurl" type="url" inputmode="url" autocomplete="off" placeholder="https://olr-ai.yourname.workers.dev" value="'+esc(aiCfg().url||'')+'"></label>'+
     '<label class="aif">Passcode<input id="aikey" type="password" autocomplete="off" value="'+esc(aiCfg().key||'')+'"></label>'+
     '<div class="row2" style="margin:12px 0"><button class="btn sec2" data-aioff>Turn off</button><button class="btn pri" data-aisave>Save &amp; test</button></div>'+(aiMsg?'<p class="small" role="status">'+esc(aiMsg)+'</p>':'')+'</section>')+
@@ -1404,8 +1404,10 @@ function waterCard(){
 function waterAnim(){const el=document.getElementById('wtr');if(!el)return;const y=+el.dataset.y;requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transform='translateY('+y+'px)'}));wPrev=Math.min(1,(172-y)/128)}
 
 /* ---------- AI connection: inside Claude use its built-in AI; on your own site use your Cloudflare Worker ---------- */
+/* AI_ON: set to true to bring back Settings → AI features (paid Claude label scanner and coach via your Cloudflare Worker) */
+const AI_ON=false;
 const AIK='olr-ai';
-function aiCfg(){try{return JSON.parse(localStorage.getItem(AIK))||{}}catch(e){return {}}}
+function aiCfg(){if(!AI_ON)return {};try{return JSON.parse(localStorage.getItem(AIK))||{}}catch(e){return {}}}
 function aiSet(v){try{localStorage.setItem(AIK,JSON.stringify(v))}catch(e){}}
 const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(blob)});
 function workerSM(){const c=aiCfg();if(!c.url)return null;
@@ -1427,7 +1429,7 @@ async function aiTest(){aiMsg='Testing…';keep();
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 /* ---------- auto-update: when a newer index.html is on the site, load it ---------- */
-const APPV='2026-12-03.7';
+const APPV='2026-12-03.8';
 let updChecked=0;
 async function checkUpdate(){
   if(location.protocol!=='https:'||window.claude||Date.now()-updChecked<60000)return;updChecked=Date.now();
