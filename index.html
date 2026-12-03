@@ -2,7 +2,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>One Last Rep</title>
 <meta name="description" content="Workout, cardio and nutrition tracker.">
-<meta name="theme-color" content="#0A0D11">
+<meta name="theme-color" content="#F2F4F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A0D11" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -10,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>html{background:#F2F4F7;min-height:100%}@media (prefers-color-scheme:dark){html{background:#0A0D11}}:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head><body>
 
 
@@ -41,6 +42,7 @@
   --tgt:#FF6B33;--tgt2:#7A3418;--tgt-soft:#341609;--lg-acc:#F0352C;--lg-iron:#59616E;--lg-iron2:#2B313A;--lg-glow:1;--carb:#F2A93B;--pro:#6F8CFF;--fat:#E46BB8;
   --m-off:#2B333E;--m-skin:#222932;--ok:#2FBF7D;--ok-soft:#10301F;--win:#0E8F45;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg)}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--f-ui);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
@@ -1320,7 +1322,7 @@ function planTab(){
   const tiles=tile('Zone 2 this week',ws.z2+' min','Goal '+g+' min · builds '+S.set.z2step+' min a week',st(ws.z2>=g,ws.z2>0),ws.z2/g*100)+
     tile('Intervals',ws.ints?'Done':'Not yet',B.deload?'Off during deload':'One 4×4 session a week',st(ws.ints>0||B.deload),0)+
     tile('Lifting days',ws.lifts+' / '+S.set.days,S.set.days===3?'Push, pull, legs':'Push, pull, legs, repeat',st(ws.lifts>=S.set.days,ws.lifts>0),ws.lifts/S.set.days*100)+
-    tile('Protein, 7-day avg',f7.d?Math.round(f7.p)+' g':'—',f7.d?'Goal '+pg+' g · '+f7.d+' of 7 days logged':'Log food to track',st(f7.d&&f7.p>=pg*.925,f7.d&&f7.p>=pg*.75),f7.d?f7.p/pg*100:null)+
+    tile('Protein, 7-day avg',f7.d?Math.round(f7.p)+' g':'—',!pg?'Set a protein goal in Settings':f7.d?'Goal '+pg+' g · '+f7.d+' of 7 days logged':'Log food to track',pg?st(f7.d&&f7.p>=pg*.925,f7.d&&f7.p>=pg*.75):'',f7.d&&pg?f7.p/pg*100:null)+
     tile('Morning weight',wTxt+(a1==null?'':' '+LB),wSub,st(a1!=null&&a1>=bl-1&&a1<=bh+1.5,a1!=null),null);
   const trend=lt.length?'<section class="card list">'+lt.map(t=>'<div class="li"><span class="tx"><b>'+esc(t.n)+'</b><span>Est. max '+W(t.from)+' → '+W(t.to)+' '+LB+' · '+t.days+' sessions</span></span><span class="rt '+(t.pct>=0?'up':'down')+'">'+(t.pct>=0?'▲ ':'▼ ')+Math.abs(t.pct)+'%</span></div>').join('')+'</section>'
     :'<section class="card"><p class="empty">After two sessions of the same lift, its trend shows here. Holding or rising means you’re keeping your muscle while cardio climbs.</p></section>';
@@ -1340,7 +1342,7 @@ function planTab(){
 
 /* ---------- history tab ---------- */
 /* Targets: ~3,600 kcal on training days, ~3,100 on rest days. Protein 200 g, fat 100 g, carbs fill the rest (4/4/9 kcal per gram). */
-const TGT={train:{c:475,p:200,f:100},rest:{c:350,p:200,f:100}};
+const TGT={train:{c:0,p:0,f:0},rest:{c:0,p:0,f:0}};
 const kc=m=>m.c*4+m.p*4+m.f*9;
 const PRESETS=[['Chicken breast, 6 oz',0,53,6],['White rice, 1 cup',45,4,0],['Protein shake, 1 scoop',3,25,2],['3 whole eggs',1,18,15],['Oatmeal, 1 cup cooked',27,6,3],['Banana',27,1,0],['Greek yogurt, 1 cup',9,23,0],['90/10 ground beef, 6 oz',0,42,17],['Peanut butter, 2 tbsp',7,7,16],['Bagel',48,10,1],['Sweet potato, medium',26,2,0],['Salmon, 6 oz',0,38,20]];
 function dayType(){const k=sod(Date.now());const v=(S.ftype||{})[k];return v||'train'}
@@ -1425,8 +1427,8 @@ let mealSel=null,mealName='',live=false,mealOpen=-1;
 function foodTab(){
   const k=sod(Date.now()),F=(S.food||[]).filter(x=>sod(x.t)===k).sort((a,b)=>b.t-a.t),dt=dayType(),T=tgtFor(k);
   const tot=F.reduce((a,x)=>({c:a.c+x.c,p:a.p+x.p,f:a.f+x.f}),{c:0,p:0,f:0});
-  const mac=(key,name,col)=>{const v=Math.round(tot[key]),t=T[key],left=t-v,pct=Math.min(100,v/t*100);
-    return '<section class="card mac'+(left<0?' over':'')+'" style="--c:var('+col+')"><div><div class="nm">'+name+'</div><div class="v">'+v+'<small> / '+t+' g</small></div></div><div class="lf"><b>'+Math.abs(left)+' g</b>'+(left<0?'over':'left')+'</div><div class="bar"><i style="width:'+pct+'%"></i></div><span class="pc">'+Math.round(v/t*100)+'% of goal</span></section>'};
+  const mac=(key,name,col)=>{const v=Math.round(tot[key]),t=T[key],left=t-v,pct=t?Math.min(100,v/t*100):0;
+    return '<section class="card mac'+(t&&left<0?' over':'')+'" style="--c:var('+col+')"><div><div class="nm">'+name+'</div><div class="v">'+v+'<small> / '+(t||'—')+' g</small></div></div><div class="lf">'+(t?'<b>'+Math.abs(left)+' g</b>'+(left<0?'over':'left'):'<b>—</b>no goal')+'</div><div class="bar"><i style="width:'+pct+'%"></i></div><span class="pc">'+(t?Math.round(v/t*100)+'% of goal':'Set a goal in Settings')+'</span></section>'};
   const kTot=Math.round(kc(tot)),kT=kc(T);
   const rows=F.length?F.map(x=>'<div class="fi'+(mealSel&&mealSel.has(x.t)?' sel':'')+'">'+(mealSel?'<button class="pick" data-mpick="'+x.t+'" aria-pressed="'+mealSel.has(x.t)+'" aria-label="Include '+esc(x.n||'entry')+' in the meal">✓</button>':'')+'<div class="tx"><b>'+esc(x.n||'Quick add')+'</b><span>'+x.c+'C · '+x.p+'P · '+x.f+'F · '+Math.round(kc(x))+' kcal</span></div><button class="x" data-savefood="'+x.t+'" aria-pressed="'+isFav(x)+'" aria-label="'+(isFav(x)?'Remove ':'Add ')+esc(x.n||'entry')+(isFav(x)?' from favorites':' to favorites')+'">'+(isFav(x)?'★':'☆')+'</button><button class="x" data-delfood="'+x.t+'" aria-label="Remove '+esc(x.n||'entry')+'">×</button></div>').join(''):'<p class="empty">Nothing logged today. Add your first meal above.</p>';
   return header('Calories')+
@@ -1438,7 +1440,7 @@ function foodTab(){
    '<div class="dtype"><span class="small">'+(dt==='train'?'Training':'Rest')+'-day targets · '+kc(T).toLocaleString()+' kcal</span><div class="seg" role="group" aria-label="Day type"><button data-dtype="train" aria-pressed="'+(dt==='train')+'">Training</button><button data-dtype="rest" aria-pressed="'+(dt==='rest')+'">Rest</button></div></div>'+
    '<div class="tgopen"><span class="small">'+(tgtCustom(k)?'Custom '+((S.ftype||{})[k]==='rest'?'rest':'training')+'-day targets today':'')+'</span><button class="link" data-gotab="settings">Edit targets in Settings</button></div>'+
    '<div class="macros">'+mac('c','Carbs','--carb')+mac('p','Protein','--pro')+mac('f','Fat','--fat')+'</div>'+
-   '<section class="card kcal"><span class="mute">Calories</span><span><b>'+kTot.toLocaleString()+'</b> <span class="mute">/ '+kT.toLocaleString()+' kcal</span></span><div class="kbar"><i style="width:'+Math.min(100,kTot/kT*100)+'%"></i></div><span class="pc">'+Math.round(kTot/kT*100)+'% of goal</span></section>'+
+   '<section class="card kcal"><span class="mute">Calories</span><span><b>'+kTot.toLocaleString()+'</b> <span class="mute">/ '+kT.toLocaleString()+' kcal</span></span><div class="kbar"><i style="width:'+(kT?Math.min(100,kTot/kT*100):0)+'%"></i></div><span class="pc">'+(kT?Math.round(kTot/kT*100)+'% of goal':'Set targets in Settings')+'</span></section>'+
    waterCard()+
    '<div class="sec"><h3>Today’s food</h3><span>'+F.length+' '+(F.length===1?'item':'items')+'</span></div><section class="card">'+rows+(F.length?(mealSel?'<div class="mbuild"><p class="small">Tap the foods that belong in this meal.</p><div class="savem"><input id="mealname" type="text" placeholder="Meal name, e.g. Usual breakfast" autocomplete="off" value="'+esc(mealName)+'"><button data-savemeal'+(mealSel.size?'':' disabled')+'>Save '+mealSel.size+' '+(mealSel.size===1?'item':'items')+'</button></div><p class="small" id="mmsg" style="padding:0 16px 4px"></p><button class="link m" data-mcancel style="margin:0 16px 8px">Cancel</button></div>'
    :'<div class="mbuild"><button class="btn sec2" data-mstart>+ Create a meal from today’s food</button></div>'):'')+'</section>'+
