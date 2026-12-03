@@ -527,6 +527,8 @@ button:not(:disabled):active,.hcard[data-hday]:active,label.scanbtn:active{trans
 .tabs,.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--line);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .tabs{padding-block:6px calc(6px + env(safe-area-inset-bottom,0px))}
+/* paint the bar's color below it too, so no page background shows beneath it on iPhone */
+.tabs::after,.dock::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:var(--surface)}
 .tabs .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 .tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11px;font-weight:600;color:var(--mute)}
 .tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -1465,9 +1467,9 @@ function bestBefore(n,k){let b=null;S.sets.forEach(x=>{if(x.ex===n&&sod(x.t)<k&&
 function dayFood(k){
   const F=(S.food||[]).filter(x=>sod(x.t)===k);if(!F.length)return '';
   const tot=F.reduce((a,x)=>({c:a.c+x.c,p:a.p+x.p,f:a.f+x.f}),{c:0,p:0,f:0}),dt=(S.ftype||{})[k]||'train',T=tgtFor(k);
-  const bar=(key,name,col)=>{const v=Math.round(tot[key]),t=T[key],pct=Math.min(100,v/t*100);
-    return '<div class="hm1" style="--c:var('+col+')"><div><span>'+name+'</span><b>'+v+'<small> / '+t+' g</small></b></div><i><em style="width:'+pct+'%"></em></i></div>'};
-  return '<div class="hfood" data-del="food|'+k+'"><div class="hfh"><span class="eyebrow">Nutrition · '+(dt==='train'?'training':'rest')+' day</span><b>'+Math.round(kc(tot)).toLocaleString()+' <small>/ '+kc(T).toLocaleString()+' kcal</small></b></div>'+
+  const bar=(key,name,col)=>{const v=Math.round(tot[key]),t=T[key],pct=t?Math.min(100,v/t*100):0;
+    return '<div class="hm1" style="--c:var('+col+')"><div><span>'+name+'</span><b>'+v+'<small> / '+(t||'—')+' g</small></b></div><i><em style="width:'+pct+'%"></em></i></div>'};
+  return '<div class="hfood" data-del="food|'+k+'"><div class="hfh"><span class="eyebrow">Nutrition · '+(dt==='train'?'training':'rest')+' day</span><b>'+Math.round(kc(tot)).toLocaleString()+' <small>/ '+(kc(T)?kc(T).toLocaleString():'—')+' kcal</small></b></div>'+
     '<div class="hmacs">'+bar('c','Carbs','--carb')+bar('p','Protein','--pro')+bar('f','Fat','--fat')+'</div>'+
     '<p class="small">'+F.length+' '+(F.length===1?'food':'foods')+' logged · tap for details</p></div>';
 }
