@@ -45,15 +45,8 @@
 /* app feel: no rubber-band bounce, no double-tap zoom */
 html,body{overscroll-behavior:none}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-/* phones turned sideways: ask to rotate back (iPhone can't lock orientation for web apps) */
-.rotate{display:none}
-@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
-  .rotate{display:flex;position:fixed;inset:0;z-index:100;background:var(--bg);color:var(--ink);flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font:600 17px var(--f-ui)}
-  .rotate svg{width:54px;height:54px;stroke:var(--acc);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  body{overflow:hidden}
-}
-/* the strip Safari paints under the tab bar takes the html color, so match the bar; body keeps the page color */
-html{background:var(--surface)}
+/* anything showing past the page edge (pull-down bounce) uses the page color, so no bars appear */
+html{background:var(--bg)}
 body{min-height:100vh;min-height:100dvh}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--f-ui);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
@@ -1433,9 +1426,8 @@ async function aiTest(){aiMsg='Testing…';keep();
 /* block pinch-zoom (iPhone ignores the viewport setting in some cases) */
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
-(()=>{const d=document.createElement('div');d.className='rotate';d.setAttribute('aria-live','polite');d.innerHTML='<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>Turn your phone upright to use One Last Rep';document.body.appendChild(d)})();
 /* ---------- auto-update: when a newer index.html is on the site, load it ---------- */
-const APPV='2026-12-03.6';
+const APPV='2026-12-03.7';
 let updChecked=0;
 async function checkUpdate(){
   if(location.protocol!=='https:'||window.claude||Date.now()-updChecked<60000)return;updChecked=Date.now();
