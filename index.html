@@ -539,6 +539,7 @@ button:not(:disabled):active,.hcard[data-hday]:active,label.scanbtn:active{trans
 .mgrow.on .pick{background:var(--acc);border-color:var(--acc);color:#fff}
 .dock{padding-block:10px calc(10px + env(safe-area-inset-bottom,0px))}
 .dock.stack{padding-block:10px;border-top:1px solid var(--line);box-shadow:0 -6px 16px -12px rgba(0,0,0,.35)}
+.dock.stack::after{display:none}
 .resume{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 14px;border-radius:14px;background:var(--acc);color:var(--acc-ink);text-align:left}
 .resume b{display:block;font-weight:700}.resume small{display:block;font-size:12px;opacity:.85}
 .resume em{font-style:normal;font-weight:700;white-space:nowrap}
