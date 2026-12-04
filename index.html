@@ -133,7 +133,6 @@ h1,h2,h3{margin:0;text-wrap:balance}
 /* map */
 .mapwrap{position:relative;border-radius:14px;background:radial-gradient(85% 60% at 50% 40%,#2A303A 0%,#1A1E25 60%,#121519 100%);overflow:hidden}
 .mapwrap.dg canvas{display:block;width:100%;height:min(460px,124vw)}
-.compact .mapwrap.dg canvas{height:min(420px,114vw)}
 .dgbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 10px 2px}
 .dgv{display:flex;background:rgba(255,255,255,.08);border-radius:999px;padding:2px}
 .dgv button{padding:5px 13px;border-radius:999px;font-size:12px;font-weight:700;color:#A9B3C1}
@@ -337,6 +336,23 @@ input[type=number]{-moz-appearance:textfield}
 .mlog small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meal .x{width:38px;height:38px;border-radius:10px;background:var(--raise);color:var(--mute);font-size:18px}
 .fi .x+.x{margin-left:6px}
+button.tx.rn{text-align:left;padding:0;background:none;color:inherit;font:inherit}
+.pen{display:inline-block;margin-left:6px;font-size:13px;color:var(--mute);font-weight:400;opacity:.8}
+.ddlist button.rn{text-align:left;padding:0;background:none;color:inherit;font:inherit;display:block}
+.rnf{padding:4px max(16px,env(safe-area-inset-left,0px)) 12px}
+.rnf input{width:100%;box-sizing:border-box;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--raise);color:var(--ink);font:600 17px var(--f-ui);padding:0 14px}
+.altg{padding:10px max(16px,env(safe-area-inset-left,0px)) 4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.sacc{padding:0;margin-top:8px;overflow:hidden}
+.sacc .sah{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;background:none;color:inherit}
+.sacc .sah span{flex:1;min-width:0}.sacc .sah b{display:block;font-weight:700;font-size:16px}
+.sacc .sah small{display:block;font-size:13px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sacc .sah i{flex:none;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}
+.sacc.open .sah i{transform:rotate(-135deg);margin-top:4px}
+.sacc .sg{border-top:1px solid var(--line)}
+.sacc .rstx{display:flex;flex-direction:column;gap:8px;padding:12px 0}
+.sacc .rstx p{margin:0}
+.exh .meta .swapbtn{height:32px;font-size:13px;padding:0 12px}
+.compact .mapwrap.dg canvas{height:min(340px,92vw)}
 .fi.sel{background:var(--acc-soft)}
 .pick{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);color:transparent;font-weight:800;font-size:15px;background:var(--surface)}
 .pick[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -1170,44 +1186,52 @@ function bump(k,d,lo,hi){
     if(k==='z2.1'||k==='zs.1'||k==='z4.1')n=Math.max(n,getV(k.replace('.1','.0'))+2)}
   setV(k,n);
 }
+let setOpen='';
+const ACC=(k,t,sum,body)=>{const o=setOpen===k;return '<section class="card sacc'+(o?' open':'')+'"><button class="sah" data-sopen="'+k+'" aria-expanded="'+o+'"><span><b>'+t+'</b><small>'+sum+'</small></span><i aria-hidden="true"></i></button>'+(o?'<div class="sg">'+body+'</div>':'')+'</section>'};
 function settingsTab(){
-  const kg=isKg(),kcl=t=>kc(S.tgtDef[t]||TGT[t]).toLocaleString();
+  const kg=isKg(),kcl=t=>kc(S.tgtDef[t]||TGT[t]).toLocaleString(),st=S.set;
   const tg=t=>[['c','Carbs'],['p','Protein'],['f','Fat']].map(m=>ROW(m[1],'',NUD('tgt.'+t+'.'+m[0],5,0,900,m[1]+' grams'))).join('');
   const zone=(k,n,sub)=>ROW(n,sub,'<div style="display:flex;gap:8px;align-items:center">'+NUD(k+'.0',1,60,200,n+' low')+'<span class="small">to</span>'+NUD(k+'.1',1,60,210,n+' high')+'</div>',1);
+  const restL=st.rest?mmss(st.rest):'auto length';
+  const ask=rstAsk&&RST[rstAsk];
+  const data='<div class="rstx"><p class="small">Download a backup file of everything you’ve logged.</p><button class="btn sec2" data-export>Download backup</button>'+(exMsg?'<p class="small ok2" role="status">'+exMsg+'</p>':'')+'</div>'+
+    (ask?'<div class="rstx" style="border-top:1px solid var(--line)"><b>'+ask[0]+'?</b><p class="small">'+ask[1]+'</p><div class="row2"><button class="btn sec2" data-rstno>Cancel</button><button class="btn dngp" data-rstgo="'+rstAsk+'">Yes, erase</button></div></div>'
+      :'<div class="rstx" style="border-top:1px solid var(--line)"><p class="small">Start fresh. These can’t be undone.</p>'+Object.keys(RST).map(k=>'<button class="btn sec2 dng" data-rst="'+k+'">'+RST[k][0]+'</button>').join('')+(rstMsg?'<p class="small ok2" role="status">'+rstMsg+'</p>':'')+'</div>')+
+    '<div class="sr"><div class="sl"><b>Restore default settings</b><small>Every setting and macro target goes back to how it started. Your logs stay.</small></div><button class="link" data-setdef>Restore</button></div>';
   return header('Settings')+
-  SEC('Workout',
+  ACC('work','Workout',(kg?'kg':'lbs')+' · '+fmtJ(st.jump)+' jumps · '+st.days+' days a week',
     ROW('Units','Weights and body weight',SEG('unit',[['lb','lb'],['kg','kg']]))+
     ROW('Weight jumps','How much the + suggestion adds',SEG('jump',kg?[[1,'1 kg'],[2.5,'2.5 kg'],[5,'5 kg']]:[[2.5,'2.5 lb'],[5,'5 lb'],[10,'10 lb']]))+
     ROW('Training days per week','Push, pull and legs repeat to fit',SEG('days',[[3,'3'],[4,'4'],[5,'5'],[6,'6']])))+
-  SEC('Rest timer',
+  ACC('rest','Rest timer',st.auto?'On · '+restL+(st.vib?' · vibrate':'')+(st.snd?' · beep':''):'Off',
     ROW('Start after each set','',ONOFF('auto'))+
     ROW('Rest length','Auto uses each exercise’s own rest',SEG('rest',[[0,'Auto'],[60,'1:00'],[90,'1:30'],[120,'2:00'],[180,'3:00']]),1)+
     ROW('Vibrate when done','',ONOFF('vib'))+
     ROW('Beep when done','Plays a short tone',ONOFF('snd')))+
-  SEC('Deload',
+  ACC('dl','Deload',st.dl?'Every '+st.cyc+' weeks':'Off',
     ROW('Deload weeks','A planned easy week to recover',ONOFF('dl'))+
-    (S.set.dl?ROW('Every','Weeks per training block',SEG('cyc',[[4,'4 weeks'],[6,'6 weeks'],[8,'8 weeks']])):''))+
-  SEC('Cardio',
+    (st.dl?ROW('Every','Weeks per training block',SEG('cyc',[[4,'4 weeks'],[6,'6 weeks'],[8,'8 weeks']])):''))+
+  ACC('cardio','Cardio &amp; heart rate','Zone 2 '+zr('z2')+' bpm · starts at '+st.z2base+' min a week',
     ROW('Zone 2 starting goal','Weekly minutes in week 1',NUD('z2base',5,30,150,'Zone 2 starting minutes'))+
     ROW('Build rate','Added each week, up to 150 min',SEG('z2step',[[0,'None'],[5,'+5'],[10,'+10']]))+
     zone('z2','Zone 2','Steady cardio')+zone('zs','Stair climber','Hard but steady')+zone('z4','Zone 4','Intervals'))+
-  SEC('Calories &amp; macros',
+  ACC('cal','Calories &amp; macros','Training '+kcl('train')+' · rest '+kcl('rest')+' kcal',
     '<p class="small" style="margin:12px 0 4px"><b style="color:var(--ink)">Training day</b> · '+kcl('train')+' kcal</p>'+tg('train')+
-    '<p class="small" style="margin:12px 0 4px;border-top:1px solid var(--line);padding-top:12px"><b style="color:var(--ink)">Rest day</b> · '+kcl('rest')+' kcal</p>'+tg('rest')+
+    '<p class="small" style="margin:12px 0 4px;border-top:1px solid var(--line);padding-top:12px"><b style="color:var(--ink)">Rest day</b> · '+kcl('rest')+' kcal</p>'+tg('rest'))+
+  ACC('body','Water &amp; body weight','Water '+fmtV('wat',st.wat)+' · weight '+BWd(st.bwLo)+'–'+BWd(st.bwHi)+' '+LB,
     ROW('Daily water goal','Fills the bottle on the Calories tab',NUD('wat',1,0,0,'Water goal'))+
     ROW('Morning weight range','Your target band for the 7-day average','<div style="display:flex;gap:8px;align-items:center">'+NUD('bwLo',1,0,0,'Range low')+'<span class="small">to</span>'+NUD('bwHi',1,0,0,'Range high')+'</div>',1))+
-  SEC('Verse screen',
-    ROW('Show the verse','When you open the app',SEG('verse',[['off','Off'],['hour','Hourly'],['day','Daily'],['always','Always']]),1))+
-  SEC('Appearance',
+  ACC('look','Verse &amp; appearance','Verse '+({off:'off',hour:'hourly',day:'daily',always:'every open'}[st.verse]||st.verse)+' · '+({auto:'auto',light:'light',dark:'dark'}[st.theme]||st.theme)+' theme',
+    ROW('Show the verse','When you open the app',SEG('verse',[['off','Off'],['hour','Hourly'],['day','Daily'],['always','Always']]),1)+
     ROW('Theme','Auto follows your phone',SEG('theme',[['auto','Auto'],['light','Light'],['dark','Dark']]),1))+
-  (window.claude||!AI_ON?'':'<div class="sec"><h3>AI features</h3><span>Label scanner and coach</span></div><section class="card sg"><p class="small" style="margin-top:12px">Paste your Cloudflare Worker address and passcode. They stay on this phone only.</p>'+
+  (window.claude||!AI_ON?'':ACC('ai','AI features',aiCfg().url?'Connected':'Label scanner and coach',
+    '<p class="small" style="margin-top:12px">Paste your Cloudflare Worker address and passcode. They stay on this phone only.</p>'+
     '<label class="aif">Worker address<input id="aiurl" type="url" inputmode="url" autocomplete="off" placeholder="https://olr-ai.yourname.workers.dev" value="'+esc(aiCfg().url||'')+'"></label>'+
     '<label class="aif">Passcode<input id="aikey" type="password" autocomplete="off" value="'+esc(aiCfg().key||'')+'"></label>'+
-    '<div class="row2" style="margin:12px 0"><button class="btn sec2" data-aioff>Turn off</button><button class="btn pri" data-aisave>Save &amp; test</button></div>'+(aiMsg?'<p class="small" role="status">'+esc(aiMsg)+'</p>':'')+'</section>')+
-  '<div class="sec"><h3>Your data</h3></div><section class="card sg"><p class="small" style="margin-top:12px">Download a backup file of everything you’ve logged, then keep it somewhere safe.</p><div class="rstb"><button class="btn sec2" data-export>Download backup</button>'+(exMsg&&!rstAsk?'<p class="small ok2" role="status">'+exMsg+'</p>':'')+'</div></section>'+
-  resetCard()+
-  '<section class="card sg" style="margin-top:12px"><div class="sr"><div class="sl"><b>Restore default settings</b><small>Puts every setting, including your macro targets, back to how it started. Your logs stay.</small></div><button class="link" data-setdef>Restore</button></div></section>';
+    '<div class="row2" style="margin:12px 0"><button class="btn sec2" data-aioff>Turn off</button><button class="btn pri" data-aisave>Save &amp; test</button></div>'+(aiMsg?'<p class="small" role="status">'+esc(aiMsg)+'</p>':'')))+
+  ACC('data','Your data','Backup, reset, restore defaults',data);
 }
+const fmtJ=v=>(isKg()?v+' kg':v+' lb');
 async function exportData(){
   const stamp=new Date().toISOString().slice(0,10),name='one-last-rep-backup-'+stamp+'.json',txt=JSON.stringify({app:'One Last Rep',exported:new Date().toISOString(),data:S},null,2);
   try{
@@ -1261,7 +1285,7 @@ function planTab(){
    '<div class="sec"><h3>Heart-rate zones</h3><span>From your Apple Watch</span></div>'+
    '<div class="zones"><div><b>'+zr('z2')+'</b><span>Zone 2 · steady</span></div><div><b>'+zr('zs')+'</b><span>Stair climber</span></div><div><b>'+zr('z4')+'</b><span>Zone 4 · intervals</span></div></div>'+
    '<div class="sec"><h3>Morning weigh-in</h3></div>'+
-   '<section class="card prof"><div><label for="bwin" class="eyebrow">Weight in '+(isKg()?'kilograms':'pounds')+'</label><div class="bw"><input id="bwin" type="number" inputmode="decimal" min="40" max="400" step="0.1" placeholder="e.g. '+(isKg()?'99.1':'218.4')+'"><button data-bw>Log '+LB+'</button></div></div><p class="small" id="bwmsg">Weigh in after the bathroom, before eating. The 7-day average is what counts.</p></section>';
+   '<section class="card prof"><div><label for="bwin" class="eyebrow">Weight in '+(isKg()?'kilograms':'pounds')+'</label><div class="bw"><input id="bwin" data-lbs type="number" inputmode="decimal" min="40" max="400" step="0.1" placeholder="e.g. '+(isKg()?'99.1':'218.4')+'"><button data-bw>Log '+LB+'</button></div></div><p class="small" id="bwmsg">Weigh in after the bathroom, before eating. The 7-day average is what counts.</p></section>';
 }
 
 /* ---------- history tab ---------- */
@@ -1465,7 +1489,7 @@ function foodTab(){
   const mac=(key,name,col)=>{const v=Math.round(tot[key]),t=T[key],left=t-v,pct=t?Math.min(100,v/t*100):0;
     return '<section class="card mac'+(t&&left<0?' over':'')+'" style="--c:var('+col+')"><div><div class="nm">'+name+'</div><div class="v">'+v+'<small> / '+(t||'—')+' g</small></div></div><div class="lf">'+(t?'<b>'+Math.abs(left)+' g</b>'+(left<0?'over':'left'):'<b>—</b>no goal')+'</div><div class="bar"><i style="width:'+pct+'%"></i></div><span class="pc">'+(t?Math.round(v/t*100)+'% of goal':'Set a goal in Settings')+'</span></section>'};
   const kTot=Math.round(kc(tot)),kT=kc(T);
-  const rows=F.length?F.map(x=>'<div class="fi'+(mealSel&&mealSel.has(x.t)?' sel':'')+'">'+(mealSel?'<button class="pick" data-mpick="'+x.t+'" aria-pressed="'+mealSel.has(x.t)+'" aria-label="Include '+esc(x.n||'entry')+' in the meal">✓</button>':'')+'<div class="tx"><b>'+esc(x.n||'Quick add')+'</b><span>'+x.c+'C · '+x.p+'P · '+x.f+'F · '+Math.round(kc(x))+' kcal</span></div><button class="x" data-savefood="'+x.t+'" aria-pressed="'+isFav(x)+'" aria-label="'+(isFav(x)?'Remove ':'Add ')+esc(x.n||'entry')+(isFav(x)?' from favorites':' to favorites')+'">'+(isFav(x)?'★':'☆')+'</button><button class="x" data-delfood="'+x.t+'" aria-label="Remove '+esc(x.n||'entry')+'">×</button></div>').join(''):'<p class="empty">Nothing logged today. Add your first meal above.</p>';
+  const rows=F.length?F.map(x=>'<div class="fi'+(mealSel&&mealSel.has(x.t)?' sel':'')+'">'+(mealSel?'<button class="pick" data-mpick="'+x.t+'" aria-pressed="'+mealSel.has(x.t)+'" aria-label="Include '+esc(x.n||'entry')+' in the meal">✓</button>':'')+'<button class="tx rn" data-rnfood="'+x.t+'" aria-label="Rename '+esc(x.n||'entry')+'"><b>'+esc(x.n||'Quick add')+'<span class="pen" aria-hidden="true">✎</span></b><span>'+x.c+'C · '+x.p+'P · '+x.f+'F · '+Math.round(kc(x))+' kcal</span></button><button class="x" data-savefood="'+x.t+'" aria-pressed="'+isFav(x)+'" aria-label="'+(isFav(x)?'Remove ':'Add ')+esc(x.n||'entry')+(isFav(x)?' from favorites':' to favorites')+'">'+(isFav(x)?'★':'☆')+'</button><button class="x" data-delfood="'+x.t+'" aria-label="Remove '+esc(x.n||'entry')+'">×</button></div>').join(''):'<p class="empty">Nothing logged today. Add your first meal above.</p>';
   return header('Calories')+
    '<div class="sec" style="margin-top:4px"><h3>Add food</h3><span>Grams of each macro</span></div>'+
    '<section class="card addf">'+scanBlock()+'<label>Food<input id="fn" type="text" placeholder="e.g. Chicken and rice" autocomplete="off"></label>'+
@@ -1530,6 +1554,24 @@ function confirmSheet(title,msg,btns){
   el.innerHTML='<div class="pane cf" role="alertdialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="hd"><div><b>'+esc(title)+'</b><p>'+esc(msg)+'</p></div></div><div class="cfb">'+btns.map(([t,c,a])=>'<button class="btn '+c+'" data-'+a+'>'+esc(t)+'</button>').join('')+'</div></div>';
   el.addEventListener('click',ev=>{if(ev.target===el)el.remove()});document.body.appendChild(el);
 }
+function renameSheet(t){
+  const x=(S.food||[]).find(f=>f.t===t);if(!x)return;
+  const old=$('sheet');ddReopen=null;if(old){if(old.dataset.k)ddReopen=+old.dataset.k;old.remove()}
+  const el=document.createElement('div');el.className='sheet';el.id='sheet';
+  el.innerHTML='<div class="pane cf" role="dialog" aria-modal="true" aria-label="Rename food"><div class="hd"><div><b>Rename food</b><p>'+Math.round(x.c)+'C · '+Math.round(x.p)+'P · '+Math.round(x.f)+'F · '+Math.round(kc(x))+' kcal. Only the name changes.</p></div></div>'+
+    '<div class="rnf"><input id="rnin" type="text" maxlength="60" autocomplete="off" autocapitalize="sentences" value="'+esc(x.n||'')+'" placeholder="Food name" aria-label="Food name"></div>'+
+    '<div class="cfb"><button class="btn sec2" data-cfkeep>Cancel</button><button class="btn pri" data-rnsave="'+t+'">Save name</button></div></div>';
+  el.addEventListener('click',ev=>{if(ev.target===el){el.remove();if(ddReopen!=null){const k=ddReopen;ddReopen=null;dayDetail(k)}}});
+  document.body.appendChild(el);
+  const inp=$('rnin');inp.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();renameSave(t)}});setTimeout(()=>{try{inp.focus();inp.select()}catch(e){}},60);
+}
+function renameSave(t){
+  const inp=$('rnin'),n=inp?inp.value.trim().slice(0,60):'';if(!n){if(inp)inp.focus();return}
+  const x=(S.food||[]).find(f=>f.t===t);
+  if(x){const ok=favKey(x);S.food=S.food.map(f=>f.t===t?Object.assign({},f,{n}):f);S.favs=(S.favs||[]).map(f=>favKey(f)===ok?Object.assign({},f,{n}):f);save()}
+  const sh=$('sheet');if(sh)sh.remove();
+  if(ddReopen!=null){const k=ddReopen;ddReopen=null;dayDetail(k)}else keep();
+}
 function dayDetail(k){
   const old=$('sheet');if(old)old.remove();
   const sx=S.sets.filter(x=>sod(x.t)===k).sort((a,b)=>a.t-b.t),F=S.food.filter(x=>sod(x.t)===k).sort((a,b)=>a.t-b.t);
@@ -1540,12 +1582,12 @@ function dayDetail(k){
   const wk='<div class="ddsec"><div class="hfh"><span class="eyebrow">Workout</span><b>'+(sx.length?pl(sx.filter(x=>!(EX[x.ex]&&EX[x.ex].c)).length,'set'):'')+'</b></div>'+
     (ex.length?'<ul class="ddlist">'+ex.map(n=>{const e=EX[n]||{};return '<li class="ddex"><span><b>'+esc(n)+'</b><span class="ddsets">'+sx.filter(x=>x.ex===n).map(x=>'<span class="dset">'+(e.c?x.r+' min'+(x.hr?' · '+x.hr+' bpm':''):(x.w?W(x.w)+'×':'')+x.r)+'<button class="dx" data-ddset="'+x.t+'" aria-label="Delete this set">×</button></span>').join('')+'</span></span></li>'}).join('')+'</ul>':'<p class="small">No exercises logged.</p>')+
     (ddOpen.ex?'<div class="ddform"><select id="dd_ex" aria-label="Exercise">'+Object.values(EX).slice().sort((a,b)=>a.n.localeCompare(b.n)).map(e=>'<option>'+esc(e.n)+'</option>').join('')+'</select>'+
-      '<div class="g3"><label>Sets<input id="dd_n" type="number" inputmode="numeric" value="3" min="1"></label><label>'+LB+' / bpm<input id="dd_w" type="number" inputmode="decimal" placeholder="0"></label><label>Reps / min<input id="dd_r" type="number" inputmode="numeric" placeholder="10"></label></div>'+
+      '<div class="g3"><label>Sets<input id="dd_n" type="number" inputmode="numeric" value="3" min="1"></label><label>'+LB+' / bpm<input id="dd_w" data-lbs type="number" inputmode="decimal" placeholder="0"></label><label>Reps / min<input id="dd_r" type="number" inputmode="numeric" placeholder="10"></label></div>'+
       '<p class="small">For cardio, the middle box is average heart rate and the last is minutes.</p><div class="row2"><button class="btn sec2" data-ddclose="ex">Cancel</button><button class="btn pri" data-ddaddex>Add exercise</button></div></div>'
       :'<button class="link" data-ddopenf="ex">+ Add an exercise</button>')+'</div>';
   const tot=F.reduce((a,x)=>({c:a.c+x.c,p:a.p+x.p,f:a.f+x.f}),{c:0,p:0,f:0});
   const fd='<div class="ddsec"><div class="hfh"><span class="eyebrow">What you ate</span><b>'+(F.length?Math.round(kc(tot)).toLocaleString()+' kcal':'')+'</b></div>'+
-    (F.length?'<ul class="ddlist">'+F.map(x=>'<li data-del="f1|'+x.t+'"><span><b>'+esc(x.n||'Quick add')+'</b><small>'+tm(x.t)+'</small></span><span class="ddm">'+Math.round(x.c)+'C · '+Math.round(x.p)+'P · '+Math.round(x.f)+'F<small>'+Math.round(kc(x))+' kcal</small></span><button class="dx big" data-ddfood="'+x.t+'" aria-label="Delete '+esc(x.n||'entry')+'">×</button></li>').join('')+'</ul>':'<p class="small">No food logged.</p>')+
+    (F.length?'<ul class="ddlist">'+F.map(x=>'<li data-del="f1|'+x.t+'"><button class="rn" data-rnfood="'+x.t+'" aria-label="Rename '+esc(x.n||'entry')+'"><b>'+esc(x.n||'Quick add')+'<span class="pen" aria-hidden="true">✎</span></b><small>'+tm(x.t)+'</small></button><span class="ddm">'+Math.round(x.c)+'C · '+Math.round(x.p)+'P · '+Math.round(x.f)+'F<small>'+Math.round(kc(x))+' kcal</small></span><button class="dx big" data-ddfood="'+x.t+'" aria-label="Delete '+esc(x.n||'entry')+'">×</button></li>').join('')+'</ul>':'<p class="small">No food logged.</p>')+
     (ddOpen.food?'<div class="ddform"><input id="dd_fn" type="text" placeholder="Food name" autocomplete="off"><div class="g3"><label style="color:var(--carb)">Carbs<input id="dd_fc" type="number" inputmode="decimal" placeholder="0"></label><label style="color:var(--pro)">Protein<input id="dd_fp" type="number" inputmode="decimal" placeholder="0"></label><label style="color:var(--fat)">Fat<input id="dd_ff" type="number" inputmode="decimal" placeholder="0"></label></div>'+
       ((S.favs||[]).length||(S.meals||[]).length?'<div class="presets">'+(S.favs||[]).map((f,i)=>'<button data-ddfav="'+i+'">★ '+esc(f.n)+'</button>').join('')+(S.meals||[]).map((m,i)=>'<button data-ddmeal="'+i+'">'+esc(m.n)+'</button>').join('')+'</div>':'')+
       '<div class="row2"><button class="btn sec2" data-ddclose="food">Cancel</button><button class="btn pri" data-ddaddfood>Add food</button></div></div>'
@@ -1555,7 +1597,7 @@ function dayDetail(k){
     '<div class="ddsets" style="margin-top:6px">'+(isKg()?[250,500]:[8,16]).map(a=>'<button class="dset add" data-ddaddwat="'+a+'">+'+a+' '+(isKg()?'ml':'oz')+'</button>').join('')+'</div></div>';
   const wg='<div class="ddsec"><div class="hfh"><span class="eyebrow">Morning weight</span><b>'+(bw?BWd(bw.w)+' '+LB:'')+'</b></div>'+
     (bw?'<div class="ddsets"><span class="dset">'+BWd(bw.w)+' '+LB+'<button class="dx" data-ddbw="'+bw.t+'" aria-label="Delete weigh-in">×</button></span></div>':
-     '<div class="bw"><input id="dd_bw" type="number" inputmode="decimal" placeholder="e.g. 218.4"><button data-ddaddbw>Log '+LB+'</button></div>')+'</div>';
+     '<div class="bw"><input id="dd_bw" data-lbs type="number" inputmode="decimal" placeholder="e.g. 218.4"><button data-ddaddbw>Log '+LB+'</button></div>')+'</div>';
   const el=document.createElement('div');el.className='sheet';el.id='sheet';el.dataset.k=k;
   el.innerHTML='<div class="pane" role="dialog" aria-modal="true" aria-label="Day details"><div class="hd"><div><b>'+dt+'</b><p>'+(s?esc(sessionName(s)):((S.ftype||{})[k]==='train'?'Training day':'Rest day'))+'</p></div><button class="link" data-close>Close</button></div>'+
     '<div class="ddbody">'+dayFood(k).replace(/<p class="small">[^<]*<\/p>/,'')+wk+fd+wt+wg+'</div></div>';
@@ -1614,14 +1656,14 @@ function session(){
       '<label class="fld"><input id="h'+i+'" type="number" inputmode="numeric" min="0" value="'+(r.hr||'')+'" placeholder="—" aria-label="Average heart rate"'+dis+'><i>bpm</i></label>'+
       '<button class="ck" data-ck="'+i+'"'+dis+' aria-pressed="'+!!r.done+'" aria-label="'+(r.done?'Undo ':'Finish ')+'session">'+CHECK+'</button></div>';
     return '<div data-si="'+i+'" class="sr'+(r.done?' done':lock?' lock':nxt?' next':'')+'"'+(lock?' title="Finish set '+i+' first"':'')+'><span class="n"><b>'+(i+1)+'</b>'+(ptxt?'<small>'+ptxt+'</small>':'')+'</span>'+
-      (e.c?'<span></span>':e.bw?'<span class="bwtag">Body weight</span>':'<label class="fld"><input id="w'+i+'" type="number" inputmode="decimal" min="0" step="'+S.set.jump+'" value="'+W(r.w)+'" aria-label="Set '+(i+1)+' weight in '+(isKg()?'kilograms':'pounds')+'"'+dis+'><i>'+LB+'</i></label>')+
+      (e.c?'<span></span>':e.bw?'<span class="bwtag">Body weight</span>':'<label class="fld"><input id="w'+i+'" data-lbs type="number" inputmode="decimal" min="0" max="999" step="'+S.set.jump+'" value="'+W(r.w)+'" aria-label="Set '+(i+1)+' weight in '+(isKg()?'kilograms':'pounds')+'"'+dis+'><i>'+LB+'</i></label>')+
       '<label class="fld"><input id="r'+i+'" type="number" inputmode="numeric" min="1" value="'+r.r+'" aria-label="Set '+(i+1)+' '+(e.c?'minutes':'reps')+'"'+dis+'><i>'+(e.c?'min':'reps')+'</i></label>'+
       '<button class="ck" data-ck="'+i+'"'+dis+' aria-pressed="'+!!r.done+'" aria-label="'+(r.done?'Undo set ':'Finish set ')+(i+1)+'">'+CHECK+'</button></div>'}).join('');
   return '<div class="bar"><button class="link m" data-exit>Exit</button><div class="t"><b>'+dayTitle()+'</b><span>Exercise '+(idx+1)+' of '+L.length+'</span></div><button class="link" data-finish>Finish</button></div>'+segs+
-    '<div class="exh"><h2>'+esc(e.n)+'</h2><div class="meta">'+chips+'</div>'+'<div class="acts">'+(alts(e).length?'<button class="swapbtn" data-alts>⇄ Swap exercise</button>':'')+'</div>'+'</div>'+
-    '<section class="card compact" style="padding:12px">'+mapBlock(e.p,e.s)+'<div class="cue"><span class="k"></span><div><b>'+(e.c?'How hard to go':'Feel it in your '+andList(e.p.map(lab)).toLowerCase())+'</b><span>'+esc(e.q)+'</span></div></div></section>'+
+    '<div class="exh"><h2>'+esc(e.n)+'</h2><div class="meta">'+chips+(swapPool(e).length?'<button class="swapbtn" data-alts>⇄ Swap</button>':'')+'</div></div>'+
     '<section class="card aim"><span class="k">'+(t&&t.up?'↑':'◎')+'</span><div><b>'+esc(aim[0])+'</b><span>'+esc(aim[1])+'</span></div></section>'+
-    warmBlock(e,rows)+'<section class="card sets">'+head+body+(e.c?'':'<button class="add" data-addset>+ Add set</button>')+'</section>'+demoBlock(e)+
+    warmBlock(e,rows)+'<section class="card sets">'+head+body+(e.c?'':'<button class="add" data-addset>+ Add set</button>')+'</section>'+
+    '<section class="card compact" style="padding:12px">'+mapBlock(e.p,e.s)+'<div class="cue"><span class="k"></span><div><b>'+(e.c?'How hard to go':'Feel it in your '+andList(e.p.map(lab)).toLowerCase())+'</b><span>'+esc(e.q)+'</span></div></div></section>'+demoBlock(e)+
     '';
 }
 function done(){
@@ -1636,7 +1678,30 @@ function done(){
     '<section class="card" style="padding:12px">'+mapBlock(uni(dn,'p'),uni(dn,'s'))+'</section>'+
     '<div class="sec"><h3>Exercises</h3></div><section class="card list">'+rows+'</section>';
 }
+/* swap pool: same movement first, then everything else from that day (push, pull or legs) */
+function swapDay(e){return ['Push','Pull','Legs'].includes(day)?day:SPLIT[e.n]}
+function swapPool(e){
+  if(e.c||e.g==='cardio'||e.g==='fin')return alts(e).map(a=>[a,0]);
+  const dd=swapDay(e),inL=new Set(list().map(x=>x.n)),same=alts(e).filter(a=>!inL.has(a.n));
+  const sn=new Set(same.map(a=>a.n)),ord=Object.keys(GDAY);
+  const rest=(D[dd]||[]).filter(a=>a!==FIN&&!a.c&&!inL.has(a.n)&&!sn.has(a.n)).sort((a,b)=>ord.indexOf(a.g)-ord.indexOf(b.g));
+  return same.map(a=>[a,0]).concat(rest.map(a=>[a,1]));
+}
 function altSheet(){
+  const e=list()[idx],P=swapPool(e),dd=swapDay(e);
+  const tg=andList(e.p.map(lab));
+  const row=a=>{const lw=prevSets(a.n);const rt=a.c?a.lo+'–'+a.hi+' min':lw.length?W(lw[0].w)+' '+LB:a.w?W(a.w)+' '+LB+(a.ph?' ea':''):'Body wt';
+      return '<button class="li" data-pick="'+esc(a.n)+'"><span class="ic">'+mini(a.p)+'</span><span class="tx"><b>'+esc(a.n)+'</b><span>'+(a.c?esc(a.q):a.sets+' × '+a.lo+'–'+a.hi+' · '+esc(andList(a.p.map(lab))))+'</span></span><span class="rt">'+rt+'</span></button>'};
+  const A0=P.filter(x=>!x[1]).map(x=>x[0]),A1=P.filter(x=>x[1]).map(x=>x[0]),dn=dd?dd.toLowerCase():'';
+  const el=document.createElement('div');el.className='sheet';el.id='sheet';
+  el.innerHTML='<div class="pane" role="dialog" aria-modal="true" aria-label="Swap exercise"><div class="hd"><div><b>Swap '+esc(e.n)+'</b><p>'+(A1.length?'Pick anything from '+esc(dn)+' day.':'Same job: '+esc(tg)+'.')+' Your sets log under the new exercise.</p></div><button class="link" data-close>Close</button></div><div class="list">'+
+    (A0.length?(A1.length?'<div class="altg">Same movement · '+esc(tg)+'</div>':'')+A0.map(row).join(''):'')+
+    (A1.length?'<div class="altg">Other '+esc(dn)+' exercises</div>'+A1.map(row).join(''):'')+'</div></div>';
+  el.addEventListener('click',ev=>{if(ev.target===el)el.remove()});
+  document.body.appendChild(el);
+  try{dgPaint()}catch(e){}
+}
+function altSheetOld(){
   const e=list()[idx],A=alts(e);
   const tg=andList(e.p.map(lab));
   const el=document.createElement('div');el.className='sheet';el.id='sheet';
@@ -1735,7 +1800,7 @@ function render(top){
   if(view==='boot'){$('app').innerHTML='';return}
   if(view==='mg'||view==='mgex'){$('app').innerHTML=view==='mg'?mgTab():mgExTab();dock();if(top!==false)scrollTo(0,0);dgPaint();return}
   $('app').innerHTML=view==='verse'?verseScreen():view==='tabs'?(tab==='plan'?planTab():tab==='settings'?settingsTab():tab==='history'?historyTab():tab==='food'?foodTab():workoutTab()):view==='preview'?preview():view==='session'?session():done();
-  dock();if(top!==false)scrollTo(0,0);dgPaint();waterAnim();
+  dock();if(top!==false)scrollTo(0,0);dgPaint();waterAnim();saveLive();
 }
 const keep=()=>{const y=scrollY;render(false);scrollTo(0,y)};
 
@@ -1769,7 +1834,7 @@ document.addEventListener('click',ev=>{
   const hd=!ev.target.closest('button')&&ev.target.closest('[data-hday]');if(hd&&hd.dataset.noclick)return;if(hd){dayDetail(+hd.dataset.hday);return}
   const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.dgv){const el=b.closest('.dg');el.dataset.view=d.dgv;try{dgDraw(el)}catch(e){}return}
-  else if('amen' in d){if($('flash'))return;try{localStorage.setItem('next-amen',String(Date.now()))}catch(e){}S.amen=Date.now();save();b.classList.add('go');const f=document.createElement('div');f.id='flash';document.body.appendChild(f);setTimeout(()=>{view='tabs';tab='workout';render()},560);setTimeout(()=>f.remove(),1700)}
+  else if('amen' in d){if($('flash'))return;try{localStorage.setItem('next-amen',String(Date.now()))}catch(e){}S.amen=Date.now();save();b.classList.add('go');const f=document.createElement('div');f.id='flash';document.body.appendChild(f);setTimeout(()=>{tab='workout';view=live&&cur.length?'session':'tabs';render();if(view==='session'&&rest)startTick()},560);setTimeout(()=>f.remove(),1700)}
   else if('resume' in d){view='session';render();if(rest)startTick()}
   else if('mgopen' in d){go('mg')}
   else if(d.mg){mgKey=d.mg;mgSel=new Set(mgEx(d.mg).slice(0,4).map(e=>e.n));go('mgex')}
@@ -1797,6 +1862,9 @@ document.addEventListener('click',ev=>{
   else if('back' in d){vsel={};go('tabs')}
   else if('alts' in d)altSheet();
   else if('close' in d){const x=$('sheet');if(x)x.remove();ddOpen={}}
+  else if(d.rnfood){renameSheet(+d.rnfood);return}
+  else if(d.rnsave){renameSave(+d.rnsave);return}
+  else if(d.sopen){setOpen=setOpen===d.sopen?'':d.sopen;keep();return}
   else if(d.pick){const a=EX[d.pick]||alts(list()[idx]).find(x=>x.n===d.pick);if(a){rowsSync(list()[idx]);cur=cur.slice();cur[idx]=a;delete R[a.n];rest=null}const x=$('sheet');if(x)x.remove();render()}
   else if('home' in d){rest=null;live=false;day=null;R={};vsel={};tab='workout';go('tabs')}
   else if(d.rest!=null){const v=+d.rest;if(!rest)return;if(!v){rest=null;dock()}else{rest.end+=v*1000;rest.total=Math.max(1,rest.total+v);rest.buzzed=0}}
@@ -1918,11 +1986,25 @@ document.addEventListener('change',ev=>{
 });
 
 loadLocal();try{applyAll()}catch(e){}
+/* in-progress workout: saved on every change so a crash, reload or closed app picks up where you left off */
+const LK='olr-live';
+function saveLive(){try{if(!live||!cur.length){localStorage.removeItem(LK);return}
+  localStorage.setItem(LK,JSON.stringify({at:Date.now(),day,idx,cur,R,started,rest,customName,vsel,warmDone}))}catch(e){}}
+function loadLive(){try{const v=JSON.parse(localStorage.getItem(LK));
+  if(!v||!Array.isArray(v.cur)||!v.cur.length||Date.now()-v.at>12*36e5){localStorage.removeItem(LK);return}
+  day=v.day;cur=v.cur;idx=Math.max(0,Math.min(v.idx||0,cur.length-1));R=v.R||{};started=v.started||0;customName=v.customName||'';vsel=v.vsel||{};warmDone=v.warmDone||{};
+  rest=v.rest&&v.rest.end>Date.now()-20000?v.rest:null;live=true}catch(e){}}
+loadLive();
+document.addEventListener('input',ev=>{const el=ev.target;if(!el||el.tagName!=='INPUT')return;
+  if(el.hasAttribute('data-lbs')){const v=el.value;if(v){const m=String(v).match(/^(\d*)(?:[.,](\d*))?/);if(m){const nv=m[1].slice(0,3)+(m[2]!=null?'.'+m[2].slice(0,1):'');if(nv!==v&&nv!=='')el.value=nv}}}
+  if(view==='session'&&live&&/^[wrhp]\d+$/.test(el.id)){const e=list()[idx],i=+el.id.slice(1);if(e&&R[e.n]&&R[e.n][i]&&!R[e.n][i].done){readRow(e,i);saveLive()}}});
+const flushLive=()=>{if(live&&view==='session'){try{rowsSync(list()[idx])}catch(e){}}saveLive()};
+addEventListener('pagehide',flushLive);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushLive()});
 /* Verse: decided once your synced data has loaded, so it shows only on the first open of the day on any device */
 function verseDue(){const m=S.set.verse;let t=+S.amen||0;try{t=Math.max(t,+localStorage.getItem('next-amen')||0)}catch(e){}
   return m==='always'||(m==='hour'&&Date.now()-t>=36e5)||(m==='day'&&new Date(t).toDateString()!==new Date().toDateString())}
 let booted=false;
-function boot(){if(booted)return;booted=true;view=verseDue()?'verse':'tabs';render()}
+function boot(){if(booted)return;booted=true;view=verseDue()?'verse':live?'session':'tabs';render();if(view==='session'&&rest)startTick()}
 view='boot';setTimeout(boot,2500);
 (async()=>{try{
   if(!window.claude){boot();return}
