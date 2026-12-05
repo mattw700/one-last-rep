@@ -32,8 +32,8 @@ self.addEventListener('fetch', e => {
     e.respondWith(new Promise(resolve => {
       let done = false;
       const fallback = () => savedPage().then(m => { if (m && !done) { done = true; resolve(m); } return m; });
-      const timer = setTimeout(fallback, 3500);
-      fetch(r).then(res => {
+      const timer = setTimeout(fallback, 800);
+      fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
         clearTimeout(timer); savePage(res);
         if (!done) { done = true; resolve(res); }
       }).catch(() => {
